@@ -156,7 +156,7 @@ function awPop(k){const n=s=>Number(s).toLocaleString(),E=AWD.emp,S=AWD.sch;
  <div class="awn">해외 취업자 수(공시연도 전년 12. 31. 기준). ◇ 평균은 수도권(서울·경기·인천) 대학교 ${AWD.ov5[0][3]}개교 단순평균(우리 대학·캠퍼스 제외)으로 공시 항목이 아닌 계산값. 출처: 대학알리미 5-다. 졸업생의 취업 현황.</div></div>`;
  return `<div class="awp"><b class="awt">'재학생 1인당 장학금' 7년 연속 서울권 1위</b><div class="aws">삼육대학교는 꿈에 투자하고, 미래를 키웁니다.</div><div class="awb">2026년 8월 대학정보공시 기준, 재학생 5,000명 이상 서울 일반대학(국공립·사립 포함) 중</div>
  <table><tr><th></th><th>우리 대학</th><th>비교 대학 평균◇</th></tr><tr><td>재학생 1인당 장학금</td><td><b>${n(S.me[1])}천원</b></td><td>${n(S.avg[1])}천원</td></tr></table>
- <div class="awn">재학생 1인당 장학금 = 장학금 총액 ÷ 재학생 수(공시 값, 전년도 학년도 실적). ◇ 평균은 재학생 5,000명 이상 서울 대학교 ${S.n}개교 단순평균(우리 대학·캠퍼스 제외)으로 공시 항목이 아닌 계산값. 출처: 대학알리미 ${S.y}년 공시 12-다-1. 장학금 수혜 현황. 위 카드의 「학생 1인당 연간 장학금」(대학주요정보)과는 기준이 다름.</div></div>`;}
+ <div class="awn">재학생 1인당 장학금 = 장학금 총액 ÷ 재학생 수(공시 값, 전년도 학년도 실적). ◇ 평균은 재학생 5,000명 이상 서울 대학교 ${S.n}개교 단순평균(우리 대학·캠퍼스 제외)으로 공시 항목이 아닌 계산값. 출처: 대학알리미 ${S.y}년 공시 12-다-1. 장학금 수혜 현황.</div></div>`;}
 document.addEventListener("click",e=>{const a=e.target.closest(".awrap");document.querySelectorAll(".awrap.on").forEach(x=>{if(x!==a)x.classList.remove("on")});if(a&&!e.target.closest(".awp"))a.classList.toggle("on")});
 
 const D=window.DASH,OUR=D.ourId,S=D.schools,F=Object.fromEntries(D.fields.map(f=>[f.key,f]));
@@ -181,7 +181,11 @@ function wstat(y,g,k){if(!W)return null;let kk=k,yy=y;if(k==="ge_et_re"){yy=((D.
 stat=function(y,g,k){return wstat(y,g,k)||_stat(y,g,k)};
 const fmt=(x,u)=>{if(x==null)return"-";if(u==="천원"||Number.isInteger(+x)||u==="명"&&x>=100)return Math.round(x).toLocaleString();return(+x).toLocaleString(undefined,{minimumFractionDigits:1,maximumFractionDigits:1})};
 const ut=u=>u===":1"?" : 1":u;
-const diff=(a,b,u)=>{if(a==null||b==null)return"-";const d=a-b,s=d>0?"+":d<0?"−":"±";return s+fmt(Math.abs(d),u)+(u==="%"?"%p":u===":1"?"":u)};
+// 화면에 보이는 값끼리 뺌(전년 대비·평균과 차이 공통)
+const RDV=(x,f)=>x==null?null:+String(f(x)).replace(/,/g,"");
+const dval=(a,b,u)=>+(RDV(a,x=>fmt(x,u))-RDV(b,x=>fmt(x,u))).toFixed(1);
+const dfmt=(a,b,u)=>{const d=Math.abs(dval(a,b,u));return (fmt(a,u)+fmt(b,u)).includes(".")?d.toLocaleString(undefined,{minimumFractionDigits:1,maximumFractionDigits:1}):d.toLocaleString()};
+const diff=(a,b,u)=>{if(a==null||b==null)return"-";const d=dval(a,b,u),s=d>0?"+":d<0?"−":"±";return s+dfmt(a,b,u)+(u==="%"?"%p":u===":1"?"":u)};
 // 기준일: 2026 정보공시 지침 월별 항목표(정보공시.md) — 공시연도 y 기준
 const D41=["enr","et_st_ct","fr_fd_ct","fr_fm_tr_sn_ct","st_gn_sd_fm_tr_ee_re","st_sd_fm_tr_ee_re","st_gn_sd_fm_tr_1_ps_py_st_ct","be_ae_re"];
 function asof(k,y){y=+y;if(D41.includes(k))return`${y}. 4. 1.`;switch(k){case"ge_et_re":return`${y-1}. 12. 31.`;case"st_1_ps_py_bk_ct":return`장서 ${y}. 3. 1.`}return`${y}년 공시`}
@@ -262,7 +266,7 @@ const n0=x=>x==null?"-":Math.round(x).toLocaleString();
 function drawSchool(){const PY=String(+Y-1),EN=D.enroll||{},E=EN[Y],EP=EN[PY];
  const sum=(e,p)=>e?(e[p+"_계_정원내"]||0)+(e[p+"_계_정원외"]||0):null;
  const M=(y,k)=>(ov(y,k)||[])[0];
- const dd=(a,b,u)=>a==null||b==null?"":`전년 ${n0(b)}${u} 대비 <b class="${a-b>0?"up":a-b<0?"dn":"eq"}">${a-b>0?"+":a-b<0?"−":"±"}${n0(Math.abs(a-b))}${u}</b>`;
+ const dd=(a,b,u)=>(a=RDV(a,n0),b=RDV(b,n0),a==null||b==null)?"":`전년 ${n0(b)}${u} 대비 <b class="${a-b>0?"up":a-b<0?"dn":"eq"}">${a-b>0?"+":a-b<0?"−":"±"}${n0(Math.abs(a-b))}${u}</b>`;
  /* 추이: 점과 선(0이 아닌 최솟값~최댓값 범위로 그려 연도 간 차이가 보이게; 값은 숫자로 함께 표시) */
  const trend=(get,ys,f=n0,cur=Y)=>{const vs=ys.map(get),ok=vs.filter(x=>x!=null&&x!==0);if(!ok.length)return "";const mn=Math.min(...ok),mx=Math.max(...ok),c=(mn+mx)/2,h=Math.max(mx-mn,Math.abs(c)*0.05,1e-9)*0.62,H=36,N=ys.length,yy=v=>H-((v-(c-h))/(2*h))*H,pts=ys.map((y,i)=>vs[i]==null||vs[i]===0?null:[(i+.5)/N*100,yy(vs[i])]);return `<div class="tr"><svg viewBox="0 0 100 ${H}" preserveAspectRatio="none"><polyline points="${pts.filter(Boolean).map(p=>p[0].toFixed(2)+","+p[1].toFixed(1)).join(" ")}"/></svg>${ys.map((y,i)=>`<div class="${y===cur?"cur":""}">${pts[i]?`<i style="top:${pts[i][1].toFixed(1)}px"></i>`:""}${f(vs[i])}<br>${y}</div>`).join("")}</div>`};
  const ys=YEARS.filter(y=>+y<=+Y),eys=Object.keys(EN).filter(y=>+y<=+Y).sort();
@@ -289,16 +293,16 @@ const now=new Date(),age=now.getFullYear()-1906-((now.getMonth()<9||now.getMonth
  ${(()=>{const AC=D.admc||{},a=AC[Y],p=AC[PY];return a?`<div class="sk"><h3>신입생 입학자${AO("fm_el_gn_ct",Y)}</h3><div class="big">${n0(a.en)}<small>명</small></div><div class="sub">${dd(a.en,p&&p.en,"명")}</div>
   <div class="sub" style="margin-top:10px">입학정원 <b>${n0(adm)}</b>명 · 정원내 모집인원 <b>${n0(a.mi)}</b>명<br>단과대학 <b>${cols.length}</b>개 · 신입생 모집 학과 <b>${RC.length}</b>개</div>${trend(y=>AC[y]&&AC[y].en,ys)}</div>`:`<div class="sk"><h3>입학정원${AO("fm_el_gn_ct",Y)}</h3><div class="big">${n0(adm)}<small>명</small></div><div class="sub">${dd(adm,M(PY,"fm_el_gn_ct"),"명")}</div>
   <div class="sub" style="margin-top:10px">단과대학 <b>${cols.length}</b>개 · 신입생 모집 학과 <b>${RC.length}</b>개</div>${trend(y=>M(y,"fm_el_gn_ct"),ys)}</div>`})()}
- <div class="sk"><h3>신입생 경쟁률${AO("gn_ie_fm_cn_re",Y)}</h3><div class="big">${cmp==null?"-":cmp.toFixed(1)}<small>: 1</small></div><div class="sub">${(()=>{const p=M(PY,"gn_ie_fm_cn_re");return cmp!=null&&p!=null?`전년 ${p.toFixed(1)} : 1 대비 <b class="${cmp-p>0?"up":cmp-p<0?"dn":"eq"}">${cmp-p>0?"+":cmp-p<0?"−":"±"}${Math.abs(cmp-p).toFixed(1)}</b>`:""})()}</div>
+ <div class="sk"><h3>신입생 경쟁률${AO("gn_ie_fm_cn_re",Y)}</h3><div class="big">${cmp==null?"-":cmp.toFixed(1)}<small>: 1</small></div><div class="sub">${(()=>{const f=x=>x.toFixed(1),p=RDV(M(PY,"gn_ie_fm_cn_re"),f),cmp=RDV(M(Y,"gn_ie_fm_cn_re"),f);return cmp!=null&&p!=null?`전년 ${p.toFixed(1)} : 1 대비 <b class="${cmp-p>0?"up":cmp-p<0?"dn":"eq"}">${cmp-p>0?"+":cmp-p<0?"−":"±"}${Math.abs(cmp-p).toFixed(1)}</b>`:""})()}</div>
   <div class="sub" style="margin-top:10px">신입생 충원율 <b>${fill==null?"-":fill.toFixed(1)}</b>%</div>${trend(y=>M(y,"gn_ie_fm_cn_re"),ys,x=>x==null?"-":x.toFixed(1))}</div>
  <div class="sk"><h3>단과대학별 입학정원${AO("fm_el_gn_ct",Y)}</h3><div class="sub">${Y}년 공시 · 학과별 입학정원 합계</div><div style="margin-top:12px">${cAdm.map(([c,v])=>`<div class="cb"><span>${c}</span><div class="t"><i style="width:${v/mxC*100}%"></i></div><b>${n0(v)}</b></div>`).join("")}</div></div></div>`;
 
  const f1=x=>x==null?"-":(+x).toFixed(1);
- const dd1=(a,b,u)=>a==null||b==null?"":`전년 ${f1(b)}${u} 대비 <b class="${a-b>0?"up":a-b<0?"dn":"eq"}">${a-b>0?"+":a-b<0?"−":"±"}${f1(Math.abs(a-b))}${u==="%"?"%p":u}</b>`;
+ const dd1=(a,b,u)=>(a=RDV(a,f1),b=RDV(b,f1),a==null||b==null)?"":`전년 ${f1(b)}${u} 대비 <b class="${a-b>0?"up":a-b<0?"dn":"eq"}">${a-b>0?"+":a-b<0?"−":"±"}${f1(Math.abs(a-b))}${u==="%"?"%p":u}</b>`;
  const ftc=M(Y,"fr_fm_tr_sn_ct"),edc=M(Y,"st_1_ps_py_et"),spt=M(Y,"st_gn_sd_fm_tr_1_ps_py_st_ct"),dorm=M(Y,"be_ae_re");
  const eduSum=`<h2 class="s-edu">교원 · 교육여건<a data-go="fcl">시설 자세히 보기 ›</a><a data-go="fac" style="margin-left:14px">교원·연구 자세히 보기 ›</a></h2><div class="row r4 s-edu">
  <div class="sk"><h3>전임교원${AO("fr_fm_tr_sn_ct",Y)}</h3><div class="big">${n0(ftc)}<small>명</small></div><div class="sub">${dd(ftc,M(PY,"fr_fm_tr_sn_ct"),"명")}</div>
-  <div class="sub" style="margin-top:10px">전임교원 확보율 <b>${f1(M(Y,"st_gn_sd_fm_tr_ee_re"))}</b>% (학생정원 기준) · <b>${f1(M(Y,"st_sd_fm_tr_ee_re"))}</b>% (재학생 기준)</div>${trend(y=>M(y,"fr_fm_tr_sn_ct"),ys)}</div>
+  <div class="sub" style="margin-top:10px">전임교원 확보율 <b>${f1(M(Y,"st_gn_sd_fm_tr_ee_re"))}</b>% (학생정원 기준) · <b>${f1(M(Y,"st_sd_fm_tr_ee_re"))}</b>% (재학생 기준)</div>${(()=>{const u=((((D.fac||{})[Y]||{}).ex||{}).fac||{})["전임"],g=u==null||ftc==null?0:ftc-u;return g>0?`<div class="sub">대학원 소속 ${n0(g)}명 포함(학부 ${n0(u)}명)</div>`:""})()}${trend(y=>M(y,"fr_fm_tr_sn_ct"),ys)}</div>
  <div class="sk"><h3>학생 1인당 교육비${EZQ(Y,1)}${AO("st_1_ps_py_et",Y)}</h3><div class="big">${n0(edc)}<small>천원</small></div><div class="sub">${dd(edc,M(PY,"st_1_ps_py_et"),"천원")}</div>${trend(y=>M(y,"st_1_ps_py_et"),ys)}</div>
  <div class="sk"><h3>전임교원 1인당 학생 수${AO("st_gn_sd_fm_tr_1_ps_py_st_ct",Y)}</h3><div class="big">${f1(spt)}<small>명</small></div><div class="sub">${dd1(spt,M(PY,"st_gn_sd_fm_tr_1_ps_py_st_ct"),"명")}</div>${trend(y=>M(y,"st_gn_sd_fm_tr_1_ps_py_st_ct"),ys,f1)}</div>
  <div class="sk"><h3>기숙사 수용률${AO("be_ae_re",Y)}</h3><div class="big">${f1(dorm)}<small>%</small></div><div class="sub">${dd1(dorm,M(PY,"be_ae_re"),"%")}</div>${trend(y=>M(y,"be_ae_re"),ys,f1)}</div></div>`;
@@ -309,7 +313,7 @@ const now=new Date(),age=now.getFullYear()-1906-((now.getMonth()<9||now.getMonth
   ${trend(y=>M(y,"et_st_ct"),ys)}</div>
  <div class="sk"><h3>외국인 학생${AO("fr_fd_ct",Y)}</h3><div class="big">${n0(fr)}<small>명</small></div><div class="sub">${dd(fr,M(PY,"fr_fd_ct"),"명")}</div>
   <div class="sub" style="margin-top:10px">학위과정 + 교육과정공동운영 + 연수과정</div>${trend(y=>M(y,"fr_fd_ct"),ys)}</div>
- <div class="sk hl"><span class="rib">졸업생 성과</span><h3>취업률${E2.y&&E2.y!==Y?`<span class="tag">${E2.y}년 공시</span>`:""}${E2.y?AO("ge_et_re",E2.y):""}</h3><div class="awrap"><div class="award">🏆 해외 취업률 5년 연속 수도권(서울·경기·인천) 1위</div>${awPop("emp")}</div><div class="big">${E2.v==null?"-":E2.v.toFixed(1)}<small>%</small></div><div class="sub">${(()=>{const p=M(String(+E2.y-1),"ge_et_re");return E2.v!=null&&p!=null?`전년 ${p.toFixed(1)}% 대비 <b class="${E2.v-p>0?"up":E2.v-p<0?"dn":"eq"}">${E2.v-p>0?"+":E2.v-p<0?"−":"±"}${Math.abs(E2.v-p).toFixed(1)}%p</b>`:""})()}</div>
+ <div class="sk hl"><span class="rib">졸업생 성과</span><h3>취업률${E2.y&&E2.y!==Y?`<span class="tag">${E2.y}년 공시</span>`:""}${E2.y?AO("ge_et_re",E2.y):""}</h3><div class="awrap"><div class="award">🏆 해외 취업률 5년 연속 수도권(서울·경기·인천) 1위</div>${awPop("emp")}</div><div class="big">${E2.v==null?"-":E2.v.toFixed(1)}<small>%</small></div><div class="sub">${(()=>{const f=x=>x.toFixed(1),p=RDV(M(String(+E2.y-1),"ge_et_re"),f),ev=RDV(E2.v,f);return ev!=null&&p!=null?`전년 ${p.toFixed(1)}% 대비 <b class="${ev-p>0?"up":ev-p<0?"dn":"eq"}">${ev-p>0?"+":ev-p<0?"−":"±"}${Math.abs(ev-p).toFixed(1)}%p</b>`:""})()}</div>
   <div class="sub" style="margin-top:10px">졸업자 중 취업 대상자 기준</div>${trend(y=>{const o=((window.DASH_W||{}).v||{})["our:ge_et_re"]||{};return o[y]!=null?o[y]:(ov(y,"ge_et_re")||[])[1]===y?M(y,"ge_et_re"):null},(()=>{const o=((window.DASH_W||{}).v||{})["our:ge_et_re"]||{},s=new Set([...Object.keys(o),...ys.filter(y=>(ov(y,"ge_et_re")||[])[1]===y)]);return[...s].filter(y=>+y<=+(E2.y||Y)).sort().slice(-5)})(),x=>x==null?"-":x.toFixed(1),E2.y)}</div></div>
  <h2 class="s-fee">등록금 · 장학금<a data-go="fee">등록금·장학금 자세히 보기 ›</a></h2><div class="row r2 s-fee">
  <div class="sk"><h3>평균 등록금 <span class="tag">연간</span>${AO("ae_tn",Y)}</h3><div class="big">${n0(fee)}<small>천원</small></div><div class="sub">${dd(fee,M(PY,"ae_tn"),"천원")}</div>${trend(y=>M(y,"ae_tn"),ys)}</div>
@@ -331,7 +335,7 @@ function drawDept(){const DP=(D.depts||{})[Y]||[],RC=DP.filter(d=>d.adm),COLS=["
  const th=(k,t)=>`<th class="${sk===k?"on":""}" onclick="DDIR=window.DSK==='${k}'?-(window.DDIR||-1):-1;DSK='${k}';drawDept()">${t}${sk===k&&k!=="col"?(dir<0?" ▼":" ▲"):""}</th>`;
  const sum=c=>{const l=RC.filter(d=>d.col===c),sm=k=>l.reduce((s,d)=>s+(d[k]||0),0);return`<div style="--c:${cc(c)[0]}"><h4>${c}</h4><b>${n0(sm("adm"))}</b><small>명 입학정원</small><p>학과 ${l.length}개 · 재학생 ${n0(sm("att"))}명${sm("et")?`<br>취업률 ${(sm("eb")/sm("et")*100).toFixed(1)}%`:""}</p></div>`};
  const rows=L.map(d=>{const [c,b]=cc(d.col);return`<tr style="--c:${c};--b:${b}"><td>${d.name}</td><td><span class="tg">${d.col}</span></td><td>${n0(d.adm)}</td><td>${d.comp?`<span class="br"><i style="width:${d.comp/MXC*70}px"></i><s>${d.comp.toFixed(1)} : 1</s></span>`:"-"}</td><td>${n0(d.cap)}</td><td>${n0(d.att)}</td><td>${n0(d.leave)}</td><td>${d.emp!=null?`<span class="br"><i style="width:${d.emp*0.7}px"></i><s>${d.emp.toFixed(1)}%</s></span>`:`<span class="na">${d.eo||EA.some(e=>e.name===d.name)?"대상자 없음":"공시 자료 없음"}</span>`}${d.eo?`<small class="eo">※ ${d.eo}</small>`:""}</td></tr>`}).join("");
- document.getElementById("app").innerHTML=RC.length?`<h2>단과대학·학과별 현황 · ${Y}년 공시 <span class="asof" style="margin-left:0">입학정원·경쟁률 ${Y}년 공시 · 학생정원·재학생·휴학생 ${Y}. 4. 1. 기준 · 학과 취업률 ${EY}년 공시(${EY-1}. 12. 31. 기준)</span></h2>
+ document.getElementById("app").innerHTML=RC.length?`<h2>단과대학·학과별 현황 · ${Y}년 공시 <span class="asof" style="margin-left:0">입학정원·경쟁률 ${Y}년 공시 · 학생정원·재학생·휴학생 ${Y}. 4. 1. 기준${EY?` · 학과 취업률 ${EY}년 공시(${EY-1}. 12. 31. 기준)`:""}</span></h2>
  <div class="dvk" style="grid-template-columns:repeat(6,1fr)"><div><em>단과대학</em><b>${cols.length}</b><small>개</small></div><div><em>신입생 모집 학과</em><b>${RC.length}</b><small>개</small></div><div><em>입학정원</em><b>${n0(RC.reduce((s,d)=>s+d.adm,0))}</b><small>명</small></div><div><em>재학생</em><b>${n0(DP.reduce((s,d)=>s+(d.att||0),0))}</b><small>명</small></div><div><em>신입생 경쟁률</em><b>${SC!=null?SC.toFixed(1):"-"}</b><small>: 1</small></div><div><em>취업률${SEY&&SEY!==Y?` <span class="ey">${SEY}년 공시</span>`:""}</em><b>${SE!=null?SE.toFixed(1):"-"}</b><small>%</small></div></div>
  <div class="dvs" style="grid-template-columns:repeat(${cols.length},1fr)">${cols.map(sum).join("")}</div>
  <div class="dvt"><table><tr>${th("col","학과")}<th>단과대학</th>${th("adm","입학정원")}${th("comp","경쟁률")}${th("cap","학생정원")}${th("att","재학생")}${th("leave","휴학생")}${th("emp","취업률")}</tr>${rows}</table></div>
@@ -341,7 +345,7 @@ function drawDept(){const DP=(D.depts||{})[Y]||[],RC=DP.filter(d=>d.adm),COLS=["
 function drawStu(){const M=(y,k)=>(ov(y,k)||[])[0],PY=String(+Y-1),EN=D.enroll||{},E=EN[Y],EP=EN[PY],DW=D.dropw||{};
  const sum=(e,p)=>e?(e[p+"_계_정원내"]||0)+(e[p+"_계_정원외"]||0):null;
  const f1=x=>x==null?"-":(+x).toFixed(1);
- const dd=(a,b,u,f=n0)=>a==null||b==null?"":`전년 ${f(b)}${u} 대비 <b class="${a-b>0?"up":a-b<0?"dn":"eq"}">${a-b>0?"+":a-b<0?"−":"±"}${f(Math.abs(a-b))}${u==="%"?"%p":u}</b>`;
+ const dd=(a,b,u,f=n0)=>(a=RDV(a,f),b=RDV(b,f),a==null||b==null)?"":`전년 ${f(b)}${u} 대비 <b class="${a-b>0?"up":a-b<0?"dn":"eq"}">${a-b>0?"+":a-b<0?"−":"±"}${f(Math.abs(a-b))}${u==="%"?"%p":u}</b>`;
  const trend=(get,ys,f=n0,cur=Y)=>{const vs=ys.map(get),ok=vs.filter(x=>x!=null&&x!==0);if(!ok.length)return "";const mn=Math.min(...ok),mx=Math.max(...ok),c=(mn+mx)/2,h=Math.max(mx-mn,Math.abs(c)*0.05,1e-9)*0.62,H=36,N=ys.length,yy=v=>H-((v-(c-h))/(2*h))*H,pts=ys.map((y,i)=>vs[i]==null||vs[i]===0?null:[(i+.5)/N*100,yy(vs[i])]);return `<div class="tr"><svg viewBox="0 0 100 ${H}" preserveAspectRatio="none"><polyline points="${pts.filter(Boolean).map(p=>p[0].toFixed(2)+","+p[1].toFixed(1)).join(" ")}"/></svg>${ys.map((y,i)=>`<div class="${y===cur?"cur":""}">${pts[i]?`<i style="top:${pts[i][1].toFixed(1)}px"></i>`:""}${f(vs[i])}<br>${y}</div>`).join("")}</div>`};
  const ys=YEARS.filter(y=>+y<=+Y),eys=Object.keys(EN).filter(y=>+y<=+Y).sort();
  const EW=((window.DASH_W||{}).v||{})["our:ge_et_re"]||{},eY=Object.keys(EW).filter(y=>+y<=+Y).sort().slice(-5),eL=eY[eY.length-1];
@@ -445,12 +449,12 @@ function EZQ(yy,lt){const e=((D.fee||{}).edu||{})[yy]||{},ok=x=>(x/1e8).toFixed(
  return `<details class="ez ezq${lt?" ezl":""}" onclick="event.stopPropagation()" title="학생 1인당 교육비란?"><summary></summary><div><b>어떻게 계산하나요?</b> 학교가 1년 동안 교육에 쓴 돈(총교육비)을 재학생 수로 나눈 값입니다.<br>${e.tot!=null&&e.st&&e.pp!=null?`<span class="ezf">${yy}년 공시: 총교육비 ${ok(e.tot)}억원 ÷ 재학생 ${n0(e.st)}명 = <b>${kk(e.pp)}천원</b></span>`:""}<b>무엇이 들어가나요?</b> 교직원 보수, 학교 운영비, 연구·학생 지원비, 산학협력 사업비, 도서·기자재 구입비가 모두 들어갑니다(입시관리비 제외).<br><b>언제 기준인가요?</b> ${+yy-1}년 결산(1년 동안 실제 쓴 돈)과 ${+yy-1}. 4. 1. 재학생(학부+대학원) 기준입니다.<br><b>읽을 때 주의</b> 학생에게 직접 나간 돈만이 아니라 학교 운영 전체 비용입니다. 높을수록 학생 한 명당 교육 투자가 많다는 뜻입니다.</div></details>`}
 function drawFee(){const FE=D.fee||{},TU=FE.tui||{},SC=FE.sch||{},EU=FE.edu||{},PY=String(+Y-1);
  const f1=x=>x==null?"-":(+x).toFixed(1),k0=x=>x==null?"-":n0(x/1000),ok=x=>x==null?"-":(x/1e8).toFixed(1);
- const dd=(a,b,u,f=n0)=>a==null||b==null?"":`전년 ${f(b)}${u} 대비 <b class="${a-b>0?"up":a-b<0?"dn":"eq"}">${a-b>0?"+":a-b<0?"−":"±"}${f(Math.abs(a-b))}${u==="%"?"%p":u}</b>`;
+ const dd=(a,b,u,f=n0)=>(a=RDV(a,f),b=RDV(b,f),a==null||b==null)?"":`전년 ${f(b)}${u} 대비 <b class="${a-b>0?"up":a-b<0?"dn":"eq"}">${a-b>0?"+":a-b<0?"−":"±"}${f(Math.abs(a-b))}${u==="%"?"%p":u}</b>`;
  const trend=(get,ys,f=n0,cur=Y)=>{const vs=ys.map(get),okv=vs.filter(x=>x!=null&&x!==0);if(!okv.length)return "";const mn=Math.min(...okv),mx=Math.max(...okv),c=(mn+mx)/2,h=Math.max(mx-mn,Math.abs(c)*0.05,1e-9)*0.62,H=36,N=ys.length,yy=v=>H-((v-(c-h))/(2*h))*H,pts=ys.map((y,i)=>vs[i]==null||vs[i]===0?null:[(i+.5)/N*100,yy(vs[i])]);return `<div class="tr"><svg viewBox="0 0 100 ${H}" preserveAspectRatio="none"><polyline points="${pts.filter(Boolean).map(p=>p[0].toFixed(2)+","+p[1].toFixed(1)).join(" ")}"/></svg>${ys.map((y,i)=>`<div class="${y===cur?"cur":""}">${pts[i]?`<i style="top:${pts[i][1].toFixed(1)}px"></i>`:""}${f(vs[i])}<br>${y}</div>`).join("")}</div>`};
  const yk=o=>Object.keys(o).filter(y=>+y<=+Y).sort(),tY=yk(TU),sY=yk(SC),eY=yk(EU);
  const t=TU[Y],tp=TU[PY],s=SC[Y],sp=SC[PY],e=EU[Y],ep=EU[PY];
  if(!t&&!s&&!e)return document.getElementById("app").innerHTML=`<div class="note">${Y}년 공시 등록금·장학금 자료 없음</div>`;
- const dx=(a,b,u,f=n0)=>a==null||b==null?"":`전년 대비 <b class="${a-b>0?"up":a-b<0?"dn":"eq"}">${a-b>0?"+":a-b<0?"−":"±"}${f(Math.abs(a-b))}${u}</b>`;
+ const dx=(a,b,u,f=n0)=>(a=RDV(a,f),b=RDV(b,f),a==null||b==null)?"":`전년 대비 <b class="${a-b>0?"up":a-b<0?"dn":"eq"}">${a-b>0?"+":a-b<0?"−":"±"}${f(Math.abs(a-b))}${u}</b>`;
  const KS=["인문사회","자연과학","공학","예체능","의학"].filter(k=>t&&t[k]),kmx=Math.max(...KS.map(k=>t[k]));
  const hb=(l,v,mx,sub,cl,av)=>`<div class="fb${cl?" "+cl:""}"><span>${l}</span><div><i style="width:${v/mx*100}%"></i>${av?`<u style="left:${av/mx*100}%"></u>`:""}</div><b>${k0(v)}<small>천원</small></b><em>${sub||""}</em></div>`;
  const sTu=t?`<h2 class="s-fee">등록금</h2><div class="row s-fee" style="grid-template-columns:1fr 1.5fr">
@@ -475,9 +479,9 @@ function drawFee(){const FE=D.fee||{},TU=FE.tui||{},SC=FE.sch||{},EU=FE.edu||{},
   const MX=Math.ceil(Math.max(...me,...GK.flatMap(([n,k])=>SS.map(s=>av(l,k,s)[0])))/5)*5+5,pl=d=>`<b class="lpl">${sg(d)}</b>`;
   const HD=`<h2 class="s-loan">학자금 대출</h2><div class="row s-loan" style="grid-template-columns:1fr"><div class="sk lwide${window.LS2?" s2":""}"><h3><span>학자금 대출 이용률 (<span class="lt1">1학기 · </span>대출 학생 ÷ 재학생)</span>${u2?`<button class="lsb">${window.LS2?"2학기 숨기기":"2학기 보기"}</button>`:""}${AO("st_1_ps_py_sp",Y)}</h3>`;
   const G=[["우리 대학",SS.map(s=>lr(l,s)),1],...GK.map(([n,k])=>[n.replace(" 평균",""),SS.map(s=>av(l,k,s)[0])])],H=190;
-  const col=([n,vs,o])=>`<div class="lcg${o?" me":""}"${o?"":` onclick="openLN('${n}')" title="클릭: 연도별 추이"`}><div class="lcb">${vs.map((v,i)=>`<div class="lcc q${SS[i]}"><span>${f1(v)}</span><i class="b${SS[i]}" style="height:${v/MX*H}px"></i></div>`).join("")}</div><div class="lcn">${n}</div><div class="lcd">${o?"&nbsp;":pl(G[0][1][0]-vs[0])}</div>${n==="서울 사립"?`<div class="lmd">학교별 중앙값 ${SS.map(s=>`<span class="q${s}">${s==="2"?" · ":""}${f1(av(l,"서울 사립",s)[2])}%</span>`).join("")}</div>`:""}</div>`;
+  const col=([n,vs,o])=>`<div class="lcg${o?" me":""}"${o?"":` onclick="openLN('${n}')" title="클릭: 연도별 추이"`}><div class="lcb">${vs.map((v,i)=>`<div class="lcc q${SS[i]}"><span>${f1(v)}</span><i class="b${SS[i]}" style="height:${v/MX*H}px"></i></div>`).join("")}</div><div class="lcn">${n}</div><div class="lcd">${o?"&nbsp;":pl(RDV(G[0][1][0],f1)-RDV(vs[0],f1))}</div>${n==="서울 사립"?`<div class="lmd">학교별 중앙값 ${SS.map(s=>`<span class="q${s}">${s==="2"?" · ":""}${f1(av(l,"서울 사립",s)[2])}%</span>`).join("")}</div>`:""}</div>`;
   return HD+`
-   <div class="lfw"><div class="lti me"><span class="ltl">우리 대학</span><div class="lsc">${SS.map((s,i)=>`<div class="lsm q${s}"><span class="lsl">${s}학기</span><b class="lsv">${f1(me[i])}<small>%</small></b><em>${mep[i]==null?"":`전년 대비 ${pl(me[i]-mep[i])}`}</em></div>`).join("")}</div>${trend(y=>lr(LN[y]),ys,f1)}</div>
+   <div class="lfw"><div class="lti me"><span class="ltl">우리 대학</span><div class="lsc">${SS.map((s,i)=>`<div class="lsm q${s}"><span class="lsl">${s}학기</span><b class="lsv">${f1(me[i])}<small>%</small></b><em>${mep[i]==null?"":`전년 대비 ${pl(RDV(me[i],f1)-RDV(mep[i],f1))}`}</em></div>`).join("")}</div>${trend(y=>lr(LN[y]),ys,f1)}</div>
     <div class="lti lch"><div class="lcw">${G.map(col).join("")}</div><div class="lcl"><span><i class="b1"></i>1학기</span><span class="q2"><i class="b2"></i>2학기</span><span>막대 아래 = 우리 대학과 차이(1학기)</span></div></div></div>
    <div class="sub" style="margin-top:12px">우리 대학 ${Y}년 공시 <b>1학기</b> 대출 학생 <b>${n0(u.gn+u.in)}</b>명 ÷ 재학생 <b>${n0(u.st)}</b>명(일반상환 ${n0(u.gn)}명 ${ok(u.ga)}억원 · 취업 후 상환 ${n0(u.in)}명 ${ok(u.ia)}억원)${u2?`<span class="q2"><br><span class="c2t">2학기</span> 대출 학생 <b>${n0(u2.gn+u2.in)}</b>명 ÷ <b>${n0(u2.st)}</b>명(일반상환 ${n0(u2.gn)}명 ${ok(u2.ga)}억원 · 취업 후 상환 ${n0(u2.in)}명 ${ok(u2.ia)}억원)</span>`:""}</div>
    <div class="sub">최근 5년 1학기 ${ys.map(y=>f1(lr(LN[y]))).join(" → ")}% · 평균 = 4년제 대학교 학부 합계÷합계(재학생 많은 대학 비중 큼), 중앙값 = 학교별 이용률의 가운데 값</div></div></div>`})():"";
@@ -494,14 +498,14 @@ function openFP(k){k==="tui"?openFT():k==="sch"?openFS():openFE()}
 function openFT(y){const T=((D.fee||{}).dept||{}).tui||{};let ys;[ys,y]=fYs(T,y);const A=T[y]||[],P=T[String(+y-1)]||[],k0=v=>n0(v/1000);
  const wa=a=>a.reduce((s,d)=>s+d.q*d.t,0)/a.reduce((s,d)=>s+d.q,0),mx=Math.max(...A.map(d=>d.t)),av=wa(A);
  const cols=[...new Set([...FCOL,...A.map(d=>d.c)])].filter(c=>A.some(d=>d.c===c));
- const sg=g=>`${g>0?"+":g<0?"−":"±"}${k0(Math.abs(g))}`,dl=d=>{const p=P.find(x=>x.n===d.n);return `<td class="fdd">${p?sg(d.t-p.t):"-"}</td>`};
+ const sg=(a,b)=>{const g=RDV(a,k0)-RDV(b,k0);return `${g>0?"+":g<0?"−":"±"}${n0(Math.abs(g))}`},dl=d=>{const p=P.find(x=>x.n===d.n);return `<td class="fdd">${p?sg(d.t,p.t):"-"}</td>`};
  const rows=cols.map(c=>{const a=A.filter(d=>d.c===c).sort((p,q)=>q.t-p.t),cc=(DCC[c]||["#8a93a5"])[0];
   return `<tr class="cg"><td><i class="fcd" style="background:${cc}"></i>${c} <small>${a.length}개</small></td><td>${n0(a.reduce((s,d)=>s+d.q,0))}</td><td></td><td>${k0(wa(a))}◇</td><td></td></tr>`+
   a.map(d=>`<tr><td>${d.n}</td><td>${n0(d.q)}</td><td>${fBar(d.t,mx,cc)}</td><td class="on">${k0(d.t)}</td>${dl(d)}</tr>`).join("")}).join("");
  document.getElementById("dw").innerHTML=`<div class="bx sd fsd" style="--c:#0f8b8d"><h4>학과별 등록금 · ${y}년 공시<b onclick="closeD()">✕</b></h4>
  <div class="sb">단위 천원 · 1년(1·2학기 합) 등록금 · 8-차-1 등록금 현황(학과별) ${ys.map(v=>`<span class="sy${v===y?" on":""}" onclick="openFT('${v}')">${v}</span>`).join(" ")}</div>
  <div class="sdw"><table class="dt"><thead><tr><th>학과</th><th>입학정원</th><th style="width:34%"></th><th>등록금</th><th>전년 대비</th></tr></thead><tbody>
- <tr class="tt"><td>우리 대학 평균</td><td>${n0(A.reduce((s,d)=>s+d.q,0))}</td><td>${fBar(av,mx,"#0f8b8d")}</td><td>${k0(av)}</td><td class="fdd">${P.length?sg(av-wa(P)):"-"}</td></tr>${rows}</tbody></table></div>
+ <tr class="tt"><td>우리 대학 평균</td><td>${n0(A.reduce((s,d)=>s+d.q,0))}</td><td>${fBar(av,mx,"#0f8b8d")}</td><td>${k0(av)}</td><td class="fdd">${P.length?sg(av,wa(P)):"-"}</td></tr>${rows}</tbody></table></div>
  <div class="tx" style="font-size:12px;color:#888">평균 = 학과별 등록금 × 입학정원 합 ÷ 입학정원 합(공시 평균 등록금과 같음). ◇ 단과대학 평균은 같은 방식 계산값. 전년 대비는 학과명이 같은 경우만.</div></div>`;
  document.getElementById("dw").style.display="flex"}
 function openFS(y){const S=((D.fee||{}).dept||{}).sch||{};let ys;[ys,y]=fYs(S,y);const A0=S[y]||[],G=((D.fee||{}).sch||{})[y],ok=v=>(v/1e8).toFixed(1),k0=v=>n0(v/1000);
@@ -535,7 +539,7 @@ document.addEventListener("click",e=>{const b=e.target.closest(".lsb");if(!b)ret
 function drawFac(){const FA=D.fac||{},ys=Object.keys(FA).filter(y=>+y<=+Y).sort(),y=ys[ys.length-1],o=FA[y],op=FA[ys[ys.length-2]];
  if(!o)return document.getElementById("app").innerHTML=`<div class="note">${Y}년 공시 교원·연구 자료 없음</div>`;
  const V=(k,g="us",oo=o)=>oo&&oo.v[k]?oo.v[k][g]:null,p1=v=>v==null?"-":(v*100).toFixed(1),f1=v=>v==null?"-":v.toFixed(1),f3=v=>v==null?"-":v.toFixed(3),k0=v=>v==null?"-":n0(v);
- const dl=(a,b,f,u,inv)=>a==null||b==null?"":`전년 대비 <b class="${(a-b)*(inv?-1:1)>0?"up":(a-b)*(inv?-1:1)<0?"dn":"eq"}">${a-b>0?"+":a-b<0?"−":"±"}${f(Math.abs(a-b))}${u}</b>`;
+ const dl=(a,b,f,u,inv)=>(a=RDV(a,f),b=RDV(b,f),a==null||b==null)?"":`전년 대비 <b class="${(a-b)*(inv?-1:1)>0?"up":(a-b)*(inv?-1:1)<0?"dn":"eq"}">${a-b>0?"+":a-b<0?"−":"±"}${f(Math.abs(a-b))}${u}</b>`;
  const tr=(k,f,m=1)=>{const vs=ys.map(v=>V(k,"us",FA[v])),ok=vs.filter(x=>x!=null);if(ok.length<2)return"";const mn=Math.min(...ok),mx=Math.max(...ok),c=(mn+mx)/2,h=Math.max(mx-mn,Math.abs(c)*.05,1e-9)*.62,H=36,N=ys.length,yy=v=>H-((v-(c-h))/(2*h))*H,pts=vs.map((v,i)=>v==null?null:[(i+.5)/N*100,yy(v)]);
   return `<div class="tr"><svg viewBox="0 0 100 ${H}" preserveAspectRatio="none"><polyline points="${pts.filter(Boolean).map(p=>p[0].toFixed(2)+","+p[1].toFixed(1)).join(" ")}"/></svg>${ys.map((v,i)=>`<div class="${v===y?"cur":""}">${pts[i]?`<i style="top:${pts[i][1].toFixed(1)}px"></i>`:""}${f(vs[i]*m)}<br>${v}</div>`).join("")}</div>`};
  const cmp=(k,f,m,u,note)=>{const G=[["우리 대학","us"],["전국 사립","ps"],["서울 사립","sp"]],vs=G.map(g=>V(k,g[1])),mx=Math.max(...vs.filter(v=>v!=null))*1.08;
@@ -607,7 +611,7 @@ document.addEventListener("click",e=>{const c=e.target.closest("#app .sk.dk[data
 // 12-21 학생 탭 「입학 전형 · 출신」 구역 + 외국인 카드 과정·언어 줄 (D.stu2: 4-가·4-나·4-자·4-라-2·4-바-1·4-바-2)
 function drawStu2(){const S2=D.stu2||{},ys=Object.keys(S2).filter(y=>+y<=+Y).sort(),y=ys[ys.length-1],o=S2[y],op=S2[ys[ys.length-2]];if(!o)return "";
  const V=(k,g="us",oo=o)=>oo&&oo.v[k]?oo.v[k][g]:null,f1=v=>v==null?"-":v.toFixed(1),U=o.us;
- const dl=(a,b,f,u)=>a==null||b==null?"":`전년 대비 <b class="${a-b>0?"up":a-b<0?"dn":"eq"}">${a-b>0?"+":a-b<0?"−":"±"}${f(Math.abs(a-b))}${u}</b>`;
+ const dl=(a,b,f,u)=>(a=RDV(a,f),b=RDV(b,f),a==null||b==null)?"":`전년 대비 <b class="${a-b>0?"up":a-b<0?"dn":"eq"}">${a-b>0?"+":a-b<0?"−":"±"}${f(Math.abs(a-b))}${u}</b>`;
  const tr=(k,f,m=1)=>{const vs=ys.map(v=>V(k,"us",S2[v])),ok=vs.filter(x=>x!=null);if(ok.length<2)return"";const mn=Math.min(...ok),mx=Math.max(...ok),c=(mn+mx)/2,h=Math.max(mx-mn,Math.abs(c)*.05,1e-9)*.62,H=36,N=ys.length,yy=v=>H-((v-(c-h))/(2*h))*H,pts=vs.map((v,i)=>v==null?null:[(i+.5)/N*100,yy(v)]);
   return `<div class="tr"><svg viewBox="0 0 100 ${H}" preserveAspectRatio="none"><polyline points="${pts.filter(Boolean).map(p=>p[0].toFixed(2)+","+p[1].toFixed(1)).join(" ")}"/></svg>${ys.map((v,i)=>`<div class="${v===y?"cur":""}">${pts[i]?`<i style="top:${pts[i][1].toFixed(1)}px"></i>`:""}${f(vs[i]*m)}<br>${v}</div>`).join("")}</div>`};
  const cmp=(k,f,m,u)=>{const G=[["우리 대학","us"],["전국 사립","ps"],["서울 사립","sp"]],vs=G.map(g=>V(k,g[1])),mx=Math.max(...vs.filter(v=>v!=null))*1.08;
@@ -640,7 +644,7 @@ function stu2Fr(){const S2=D.stu2||{},ys=Object.keys(S2).filter(y=>+y<=+Y).sort(
  <p title="${n0(FD[1])}/${n0(FD[0])}명 · 전국 사립 ${(V("fdrop","ps")*100).toFixed(1)}%">외국 학생 중도탈락 <b>${FD[2].toFixed(1)}%</b> <small>서울 사립 ${(V("fdrop","sp")*100).toFixed(1)}</small></p></div>`)}
 function drawAdm2(){const A2=D.adm2||{},ys=Object.keys(A2).filter(y=>+y<=+Y).sort(),y=ys[ys.length-1],o=A2[y],op=A2[ys[ys.length-2]];if(!o)return "";
  const V=(k,g="us",oo=o)=>oo&&oo.v[k]?oo.v[k][g]:null,f1=v=>v==null?"-":v.toFixed(1);
- const dl=(a,b,f,u)=>a==null||b==null?"":`전년 대비 <b class="${a-b>0?"up":a-b<0?"dn":"eq"}">${a-b>0?"+":a-b<0?"−":"±"}${f(Math.abs(a-b))}${u}</b>`;
+ const dl=(a,b,f,u)=>(a=RDV(a,f),b=RDV(b,f),a==null||b==null)?"":`전년 대비 <b class="${a-b>0?"up":a-b<0?"dn":"eq"}">${a-b>0?"+":a-b<0?"−":"±"}${f(Math.abs(a-b))}${u}</b>`;
  const tr=(k,f,m=1)=>{const vs=ys.map(v=>V(k,"us",A2[v])),ok=vs.filter(x=>x!=null);if(ok.length<2)return"";const mn=Math.min(...ok),mx=Math.max(...ok),c=(mn+mx)/2,h=Math.max(mx-mn,Math.abs(c)*.05,1e-9)*.62,H=36,N=ys.length,yy=v=>H-((v-(c-h))/(2*h))*H,pts=vs.map((v,i)=>v==null?null:[(i+.5)/N*100,yy(v)]);
   return `<div class="tr"><svg viewBox="0 0 100 ${H}" preserveAspectRatio="none"><polyline points="${pts.filter(Boolean).map(p=>p[0].toFixed(2)+","+p[1].toFixed(1)).join(" ")}"/></svg>${ys.map((v,i)=>`<div class="${v===y?"cur":""}">${pts[i]?`<i style="top:${pts[i][1].toFixed(1)}px"></i>`:""}${f(vs[i]*m)}<br>${v}</div>`).join("")}</div>`};
  const cmp=(k,f,m,u)=>{const G=[["우리 대학","us"],["전국 사립","ps"],["서울 사립","sp"]],vs=G.map(g=>V(k,g[1])),mx=Math.max(...vs.filter(v=>v!=null))*1.08;
@@ -720,8 +724,8 @@ const ST={good:{c:"#13874b",bg:"#eaf7f0",bd:"#d3eedd",l:"평균보다 좋음",i:
 function info(k){const f=FL[k],u=f.unit,r=ov(Y,k)||[],o=r[0],oy=r[1]||Y,p=(ov(String(+oy-1),k)||[])[0],s=SAFE(oy,GB,k),m=s?s.m:null;
  let st=null,ratio=null;if(f.dir&&o!=null&&m){const rel=(o-m)/Math.abs(m)*f.dir;st=Math.abs(rel)<.02?"mid":rel>0?"good":"bad";ratio=f.dir>0?o/m:m/o}
  const ser=YEARS.filter(y=>+y<=+oy).slice(-5).map(y=>{const v=(ov(y,k)||[])[0],yy=(ov(y,k)||[])[1]||y,ss=SAFE(yy,GB,k);return{y,v,m:ss?ss.m:null}});
- return {k,name:SHORT[k]||f.name,u,dir:f.dir,o,oy,p,m,st,ratio,ser,d:o!=null&&p!=null?o-p:null}}
-const chip=x=>{if(x.d==null)return"";const g=x.dir?x.d*x.dir>0:null,c=x.d===0||g==null?"mut":g?"up":"dn";return `<span class="g2chip ${c}">${x.d>0?"▲":x.d<0?"▼":"–"} ${fmt(Math.abs(x.d),x.u)}${x.u==="%"?"%p":x.u===":1"?"":x.u}</span>`};
+ return {k,name:SHORT[k]||f.name,u,dir:f.dir,o,oy,p,m,st,ratio,ser,d:o!=null&&p!=null?dval(o,p,u):null}}
+const chip=x=>{if(x.d==null)return"";const g=x.dir?x.d*x.dir>0:null,c=x.d===0||g==null?"mut":g?"up":"dn";return `<span class="g2chip ${c}">${x.d>0?"▲":x.d<0?"▼":"–"} ${dfmt(x.o,x.p,x.u)}${x.u==="%"?"%p":x.u===":1"?"":x.u}</span>`};
 const ring=(p,c,sz,sw,txt,sub)=>{const r=(sz-sw)/2,C=2*Math.PI*r;return `<svg width="${sz}" height="${sz}" style="flex:none"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="#edf0f6" stroke-width="${sw}"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 ${sz/2} ${sz/2})"/><text x="50%" y="${sub?44:52}%" text-anchor="middle" dominant-baseline="middle" font-size="${sz/3.4}" font-weight="800" fill="#18202e">${txt}</text>${sub?`<text x="50%" y="70%" text-anchor="middle" font-size="${sz/7.5}" fill="#8a93a3" font-weight="600">${sub}</text>`:""}</svg>`};
 const area=(x,w,h,c)=>{const vs=x.ser.flatMap(p=>[p.v,p.m]).filter(v=>v!=null);if(vs.length<2)return"";const lo=Math.min(...vs),hi=Math.max(...vs),r=(hi-lo)||1,n=x.ser.length,X=i=>4+i*(w-8)/Math.max(n-1,1),Yp=v=>h-6-(v-lo)/r*(h-16);
  const P=x.ser.map((p,i)=>p.v==null?null:[X(i),Yp(p.v)]).filter(Boolean),M=x.ser.map((p,i)=>p.m==null?null:[X(i),Yp(p.m)]).filter(Boolean),id="ga"+Math.random().toString(36).slice(2,7);if(!P.length)return"";
