@@ -115,7 +115,7 @@ b.up,b.dn{padding:1px 7px;border-radius:10px}.row .sk:is(:first-child,.hl) b.up,
 .g2sw a{cursor:pointer;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;color:#5b6474}.g2sw a.on{background:#1d4fd8;color:#fff}
 .g2c{background:#fff;border-radius:18px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(18,58,140,.07)}
 .g2r1{display:grid;grid-template-columns:440px 1fr;gap:14px}
-.g2rd{padding:18px 20px 6px}.g2rd h3,.g2mv h4{margin:0;font-size:14.5px}.g2lg{display:flex;gap:14px;font-size:11.5px;color:#6b7385;margin-top:6px}.g2lg i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:3px;margin-right:5px}
+.g2rd{padding:18px 20px 6px;display:flex;flex-direction:column}.g2rd>svg{margin:auto 0}.g2rd h3,.g2mv h4{margin:0;font-size:14.5px}.g2lg{display:flex;gap:14px;font-size:13px;color:#6b7385;margin-top:6px}.g2lg i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:3px;margin-right:5px}
 .g2sc{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:12px}
 .g2ring{padding:14px 16px;display:flex;align-items:center;gap:14px}.g2ring .t{font-size:12.5px;color:#6b7385;font-weight:700}.g2ring .s{font-size:11.5px;color:#8a93a3;margin-top:4px;line-height:1.5}
 .g2ring.main{background:linear-gradient(135deg,#fff,#f3f7ff)}.g2ring.sub{flex-direction:column;gap:6px;text-align:center;padding:12px 8px}
@@ -738,10 +738,10 @@ document.addEventListener("click",e=>{const r=e.target.closest(".g2rk");if(r)ope
 window.drawG2=function(){
  const IN=K.map(info),DI=IN.filter(x=>x.dir&&x.st),cnt=s=>DI.filter(x=>x.st===s).length;
  /* 레이더: 평균 = 점선(반지름 절반), 바깥 = 평균의 2배. 1인당 학생 수는 거꾸로(적을수록 바깥) */
- const N=DI.length,W=420,H=470,cx=W/2,cy=H/2,R=170,ang=i=>-Math.PI/2+i*2*Math.PI/N,pt=(i,r)=>[cx+Math.cos(ang(i))*r,cy+Math.sin(ang(i))*r],rr=x=>R*Math.min(x.ratio,2)/2;
- let rs=`<svg width="100%" viewBox="-150 0 ${W+300} ${H}"><defs><radialGradient id="g2rf"><stop offset="0" stop-color="#3b6cf0" stop-opacity=".08"/><stop offset="1" stop-color="#3b6cf0" stop-opacity=".32"/></radialGradient></defs>`;
+ const N=DI.length,W=420,H=440,cx=W/2,cy=H/2,R=178,ang=i=>-Math.PI/2+i*2*Math.PI/N,pt=(i,r)=>[cx+Math.cos(ang(i))*r,cy+Math.sin(ang(i))*r],rr=x=>R*Math.min(x.ratio,2)/2;
+ let rs=`<svg width="100%" viewBox="-92 -6 ${W+184} ${H+12}"><defs><radialGradient id="g2rf"><stop offset="0" stop-color="#3b6cf0" stop-opacity=".08"/><stop offset="1" stop-color="#3b6cf0" stop-opacity=".32"/></radialGradient></defs>`;
  [1,.75,.5,.25].forEach((k,j)=>rs+=`<polygon points="${DI.map((_,i)=>pt(i,R*k).join(",")).join(" ")}" fill="${j%2?"#fff":"#f6f8fd"}" stroke="#e3e8f3"/>`);
- DI.forEach((x,i)=>{const [a,b]=pt(i,R),[lx,ly]=pt(i,R+18),anc=Math.abs(lx-cx)<20?"middle":lx>cx?"start":"end";rs+=`<line x1="${cx}" y1="${cy}" x2="${a}" y2="${b}" stroke="#e8edf6"/><text class="kd" data-k="${x.k}" x="${lx}" y="${ly}" font-size="18" fill="${ST[x.st].c}" font-weight="700" text-anchor="${anc}" dominant-baseline="middle">${x.name}</text>`});
+ DI.forEach((x,i)=>{const [a,b]=pt(i,R),[lx,ly]=pt(i,R+16),LB=(n=>{if(n.length<8)return [n];const w=n.split(" ");let b=[n],d=1e9;for(let j=1;j<w.length;j++){const p=w.slice(0,j).join(" "),q=w.slice(j).join(" "),e=Math.abs(p.length-q.length);if(e<d){d=e;b=[p,q]}}return b})(x.name),anc=Math.abs(lx-cx)<20?"middle":lx>cx?"start":"end";rs+=`<line x1="${cx}" y1="${cy}" x2="${a}" y2="${b}" stroke="#e8edf6"/><text class="kd" data-k="${x.k}" x="${lx}" y="${ly}" font-size="22" fill="${ST[x.st].c}" font-weight="700" text-anchor="${anc}" dominant-baseline="middle">${LB.length<2?x.name:LB.map((t,j)=>`<tspan x="${lx}" dy="${j?"1.15em":"-.575em"}">${t}</tspan>`).join("")}</text>`});
  rs+=`<polygon points="${DI.map((_,i)=>pt(i,R*.5).join(",")).join(" ")}" fill="none" stroke="#9aa3b2" stroke-width="1.3" stroke-dasharray="5 4"/>`;
  rs+=`<polygon points="${DI.map((x,i)=>pt(i,rr(x)).join(",")).join(" ")}" fill="url(#g2rf)" stroke="#1d4fd8" stroke-width="2.4" stroke-linejoin="round"/>`;
  DI.forEach((x,i)=>{const [a,b]=pt(i,rr(x));rs+=`<circle class="kd" data-k="${x.k}" cx="${a}" cy="${b}" r="5.5" fill="${ST[x.st].c}" stroke="#fff" stroke-width="2.5"><title>${x.name} ${fmt(x.o,x.u)}${ut(x.u)} · ${GN[GB]} 평균 ${fmt(x.m,x.u)}${ut(x.u)}</title></circle>`});rs+="</svg>";
